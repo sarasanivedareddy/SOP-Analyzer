@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>SOP Analyzer</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #16233f;
+        color: white;
+        margin: 0;
+        padding: 30px;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: auto;
+      }
+
+      h1 {
+        margin-bottom: 5px;
+      }
+
+      .description {
+        color: #ccc;
+        margin-bottom: 25px;
+      }
+
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+        border: none;
+        font-size: 15px;
+      }
+
+      textarea {
+        height: 250px;
+        resize: vertical;
+      }
+
+      #results {
+        background: #1f3156;
+        padding: 20px;
+        border-radius: 8px;
+      }
+
+      .score {
+        font-size: 30px;
+        font-weight: bold;
+        color: #ffd54f;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>SOP Analyzer</h1>
+
+      <p class="description">
+        Enter your Statement of Purpose to check basic writing quality.
+      </p>
+
+      <select id="field">
+        <option value="cs">Computer Science</option>
+        <option value="ds">Data Science</option>
+        <option value="or">Operations Research</option>
+        <option value="general">General STEM</option>
+      </select>
+
+      <textarea id="sop" placeholder="Paste your Statement of Purpose here...">
+      </textarea>
+
+      <div id="results">Start typing to see the analysis.</div>
+    </div>
+
+    <script>
+      // Important words for each field
+      const keywords = {
+        cs: ["algorithm", "software", "programming", "system", "data"],
+
+        ds: ["machine learning", "python", "data", "statistics", "model"],
+
+        or: [
+          "optimization",
+          "simulation",
+          "analytics",
+          "supply chain",
+          "scheduling",
+        ],
+
+        general: ["research", "project", "analysis", "skills", "innovation"],
+      };
+
+      // Common filler words
+      const fillers = ["very", "really", "just", "basically", "actually"];
+
+      function analyze() {
+        const text = document.getElementById("sop").value.trim();
+
+        const field = document.getElementById("field").value;
+
+        const results = document.getElementById("results");
+
+        // Wait until enough text is entered
+        if (text.length < 40) {
+          results.innerHTML = "Please enter a little more text.";
+          return;
+        }
+
+        const lowerText = text.toLowerCase();
+
+        // Count words
+        const words = text.match(/[a-zA-Z']+/g) || [];
+
+        // Count sentences
+        const sentences = text
+          .split(/[.!?]+/)
+          .filter((sentence) => sentence.trim() !== "");
+
+        // Check important keywords
+        let keywordCount = 0;
+
+        keywords[field].forEach((word) => {
+          if (lowerText.includes(word)) {
+            keywordCount++;
+          }
+        });
+
+        const keywordScore = Math.round(
+          (keywordCount / keywords[field].length) * 100,
+        );
+
+        // Count filler words
+        let fillerCount = 0;
+
+        fillers.forEach((word) => {
+          if (lowerText.includes(word)) {
+            fillerCount++;
+          }
+        });
+
+        // Simple overall score
+        let score = 70 + keywordScore * 0.3 - fillerCount * 5;
+
+        score = Math.round(Math.max(0, Math.min(100, score)));
+
+        // Average sentence length
+        const averageSentence = Math.round(words.length / sentences.length);
+
+        results.innerHTML = `
+
+        <div class="score">
+          Score: ${score}/100
+        </div>
+
+        <p>
+          <strong>Words:</strong>
+          ${words.length}
+        </p>
+
+        <p>
+          <strong>Sentences:</strong>
+          ${sentences.length}
+        </p>
+
+        <p>
+          <strong>Average sentence length:</strong>
+          ${averageSentence} words
+        </p>
+
+        <p>
+          <strong>Field keyword match:</strong>
+          ${keywordScore}%
+        </p>
+
+        <p>
+          <strong>Filler words found:</strong>
+          ${fillerCount}
+        </p>
+      `;
+      }
+
+      // Run analysis when user types
+      document.getElementById("sop").addEventListener("input", analyze);
+
+      // Run again when field changes
+      document.getElementById("field").addEventListener("change", analyze);
+    </script>
+  </body>
+</html>
